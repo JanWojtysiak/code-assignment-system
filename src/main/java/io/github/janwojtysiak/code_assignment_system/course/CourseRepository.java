@@ -35,16 +35,17 @@ class CourseRepository {
                 .optional();
     }
 
-    int insert(String name, int languageId) {
+    Optional<Integer> insert(String name, int languageId) {
         return jdbc.sql("""
                 INSERT INTO course (name, language_id)
-                VALUES (:name, :languageId)
+                SELECT :name, :languageId
+                WHERE EXISTS (SELECT 1 FROM programming_language WHERE id = :languageId)
                 RETURNING id
                 """)
                 .param("name", name)
                 .param("languageId", languageId)
                 .query(Integer.class)
-                .single();
+                .optional();
     }
 
     boolean update(int id, String name, int languageId) {

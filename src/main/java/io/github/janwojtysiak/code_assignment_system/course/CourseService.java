@@ -1,6 +1,7 @@
 package io.github.janwojtysiak.code_assignment_system.course;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -24,19 +25,13 @@ class CourseService {
     }
 
     Course getById(int id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Course", id));
+        return repository.findById(id).orElseThrow(() -> new NotFoundException("Course", id));
     }
 
     @Transactional
     Course create(String name, int languageId) {
-        int id;
-        try {
-            id = repository.insert(name, languageId);
-        } catch (DataIntegrityViolationException e) {
-            throw new BadRequestException("Programming language", languageId);
-        }
-        return getById(id);
+        Optional<Integer> id = repository.insert(name, languageId);
+        return getById(id.orElseThrow(() -> new BadRequestException("Programming language", languageId)));
     }
 
     @Transactional
